@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDI Chord Trainer</title>
+
+<!-- GOOGLE ADSENSE -->
+<script async
+  src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3256589740284616"
+  crossorigin="anonymous"></script>
+
+<style>
+  body{margin:0;background:#0b0f14;color:#e8eef7;font-family:system-ui,Arial,sans-serif;}
+  .container{max-width:980px;margin:auto;padding:20px;}
+  h1{font-size:26px;margin:0 0 8px;}
+  .card{background:#111826;padding:20px;border-radius:12px;margin-top:15px;}
+  button{padding:10px 16px;border:none;border-radius:8px;background:#2f6df6;color:#fff;font-size:15px;cursor:pointer;}
+  button.secondary{background:#23324a;}
+  .chord{font-size:44px;font-weight:800;margin:10px 0;letter-spacing:.2px;}
+  .good{color:#33d17a;} .bad{color:#ff6b6b;}
+  .pill{background:#0e1522;padding:6px 10px;border-radius:999px;display:inline-block;margin-right:10px;font-size:14px;}
+  .smallNote{font-size:13px;opacity:.75;margin-top:6px;line-height:1.35;}
+  a.btnLink{text-decoration:none;display:inline-block;}
+
+  /* PayPal */
+  .payBtn{
+    background:#ffb703;color:#000;padding:12px 18px;border:none;border-radius:10px;
+    font-size:16px;font-weight:800;cursor:pointer;margin-top:10px;
+  }
+  .payBtn:hover{background:#ffc933;}
+
+  /* Ad box */
+  .adBox{margin:25px 0;text-align:center;}
+
+  /* Piano */
+  .pianoWrap{margin-top:14px;}
+  .piano{
+    position:relative;
+    width:100%;
+    max-width:900px;
+    height:180px;
+    user-select:none;
+  }
+  .whiteKeys{display:flex;height:180px;gap:2px;}
+  .white{
+    flex:1;
+    background:#e9eef6;
+    border-radius:8px;
+    position:relative;
+    border:1px solid #cfd8e6;
+    box-shadow: inset 0 -8px 0 rgba(0,0,0,.08);
+  }
+  .black{
+    position:absolute;
+    top:0;
+    width:6.8%;
+    height:62%;
+    background:#0a0d12;
+    border-radius:0 0 8px 8px;
+    box-shadow: 0 8px 16px rgba(0,0,0,.45);
+    border:1px solid rgba(255,255,255,.08);
+    z-index:3;
+  }
+
+  /* Highlights */
+  .targetWhite{background:#a9c8ff !important;}
+  .targetBlack{background:#355bff !important;}
+  .heldWhite{outline:4px solid rgba(51,209,122,.9); outline-offset:-4px;}
+  .heldBlack{outline:4px solid rgba(51,209,122,.9); outline-offset:-4px;}
+
+  .noteLabel{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:10px;
+    font-size:12px;
+    color:#1d2a3a;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:999px;
+    background:rgba(255,255,255,.65);
+  }
+  .noteLabel.blackLbl{
+    color:#e9eef6;
+    background:rgba(0,0,0,.35);
+    bottom:12px;
+  }
+
+  .controlsRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;}
+  .toggle{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#0e1522;border:1px solid #22314a;
+    padding:8px 10px;border-radius:999px;font-size:14px;
+  }
+  input[type="checkbox"]{transform:scale(1.1);}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>MIDI Chord Trainer</h1>
+
+  <!-- PayPal support (email shown, button opens PayPal.me) -->
+  <a class="btnLink" href="https://paypal.me/smashedbeans04" target="_blank" rel="noopener noreferrer">
+    <button type="button" class="payBtn">❤️ Support (PayPal)</button>
+  </a>
+  <div class="smallNote">
+    PayPal: <b>smashedbeans04@gmail.com</b><br>
+    Will be adding more chords in future<br>
+    Ads also help support my work ❤️
+  </div>
+
+  <div class="card">
+    <button id="enable">Enable MIDI</button>
+    <button id="next" class="secondary">Next Chord</button>
+
+    <div class="controlsRow">
+      <span class="pill">Device: <span id="device">None</span></span>
+      <span class="pill">Status: <span id="status">Waiting</span></span>
+      <span class="pill">Streak: <span id="streak">0</span> 🔥</span>
+
+      <label class="toggle">
+        <input id="showNotes" type="checkbox" checked>
+        Show notes / highlights
+      </label>
+    </div>
+
+    <div class="smallNote" style="margin-top:10px">
+      Tip: Web MIDI works best in Chrome/Edge. If MIDI doesn’t work from a file, use a local server (VS Code Live Server or localhost).
+    </div>
+  </div>
+
+  <!-- Ad area -->
+  <div class="adBox">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-3256589740284616"
+         data-ad-slot="AD_SLOT_ID"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+
+  <div class="card">
+    <div>Play this chord:</div>
+    <div class="chord" id="chordName">---</div>
+
+    <div class="pianoWrap">
+      <div class="piano" id="piano"></div>
+      <div class="smallNote" id="pianoHint" style="margin-top:8px;opacity:.85">
+        Blue = target chord, Green outline = notes you’re holding
+      </div>
+    </div>
+
+    <p>You played: <span id="played">---</span></p>
+  </div>
+</div>
+
+<script>
+  // -------- SOUND ----------
+  let audioCtx = null;
+  function ensureAudio(){
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function midiToFreq(n){ return 440 * Math.pow(2,(n-69)/12); }
+  function playTone(freq){
+    ensureAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+
+    const t = audioCtx.currentTime;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.15, t+0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t+0.08);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t+0.10);
+  }
+
+  // -------- STREAK ----------
+  const STREAK_KEY = "midi_chord_trainer_streak";
+  let streak = Number(localStorage.getItem(STREAK_KEY) || "0");
+  let streakBrokenThisChord = false;
+
+  function renderStreak(){ document.getElementById("streak").textContent = String(streak); }
+  function setStreak(v){
+    streak = Math.max(0, Number(v) || 0);
+    localStorage.setItem(STREAK_KEY, String(streak));
+    renderStreak();
+  }
+  function resetStreakOnce(){
+    if (!streakBrokenThisChord) {
+      if (streak !== 0) setStreak(0);
+      streakBrokenThisChord = true;
+    }
+  }
+  renderStreak();
+
+  // -------- CHORD LOGIC ----------
+  const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  const heldNotes = new Set(); // raw MIDI notes
+  const heldPC = new Set();    // pitch classes
+  let currentChord = null;
+  let midi = null;
+  let input = null;
+
+  function pc(n){ return ((n%12)+12)%12; }
+
+  function randomChord(){
+    const root = Math.floor(Math.random()*12);
+    const minor = Math.random() < 0.5;
+    const intervals = minor ? [0,3,7] : [0,4,7];
+    const pcs = intervals.map(i => (root+i)%12).sort((a,b)=>a-b);
+    return { root, type: minor?"minor":"major", pcs, name: NOTES[root]+" "+(minor?"minor":"major") };
+  }
+
+  function setsEqual(a, bArr){
+    if(a.size !== bArr.length) return false;
+    for(const x of bArr) if(!a.has(x)) return false;
+    return true;
+  }
+
+  function evaluate(){
+    const played = [...heldPC].sort((a,b)=>a-b).map(p=>NOTES[p]).join(" ");
+    document.getElementById("played").innerText = played || "---";
+
+    // streak breaks if any wrong note is held (once per chord)
+    if (heldPC.size > 0 && currentChord) {
+      for (const p of heldPC) {
+        if (!currentChord.pcs.includes(p)) { resetStreakOnce(); break; }
+      }
+    }
+
+    if(heldPC.size === 0){
+      document.getElementById("status").innerText = "Waiting";
+      document.getElementById("status").className = "";
+      updatePianoVisuals();
+      return;
+    }
+
+    if(setsEqual(heldPC, currentChord.pcs)){
+      document.getElementById("status").innerText = "Correct!";
+      document.getElementById("status").className = "good";
+      setStreak(streak + 1);
+      updatePianoVisuals();
+      setTimeout(nextChord, 500);
+    }else{
+      document.getElementById("status").innerText = "Try Again";
+      document.getElementById("status").className = "bad";
+      updatePianoVisuals();
+    }
+  }
+
+  function nextChord(){
+    heldNotes.clear();
+    heldPC.clear();
+    streakBrokenThisChord = false;
+
+    currentChord = randomChord();
+    document.getElementById("chordName").innerText = currentChord.name;
+    document.getElementById("played").innerText = "---";
+    document.getElementById("status").innerText = "Waiting";
+    document.getElementById("status").className = "";
+    updatePianoVisuals();
+  }
+
+  // -------- PIANO VISUAL ----------
+  // 2 octaves C4..B5 (60..83)
+  const START_MIDI = 60;
+  const TOTAL_KEYS = 24;
+  const pianoEl = document.getElementById("piano");
+  const keys = []; // {midi, pc, isBlack, el, labelEl}
+  const blackOffsets = new Set([1,3,6,8,10]);
+
+  function isBlack(midiNote){
+    return blackOffsets.has((midiNote - START_MIDI) % 12);
+  }
+
+  function buildPiano(){
+    pianoEl.innerHTML = "";
+    keys.length = 0;
+
+    const whiteWrap = document.createElement("div");
+    whiteWrap.className = "whiteKeys";
+    pianoEl.appendChild(whiteWrap);
+
+    const whiteKeys = [];
+
+    // white keys
+    for(let m = START_MIDI; m < START_MIDI + TOTAL_KEYS; m++){
+      if(!isBlack(m)){
+        const w = document.createElement("div");
+        w.className = "white";
+        whiteWrap.appendChild(w);
+
+        const lbl = document.createElement("div");
+        lbl.className = "noteLabel";
+        lbl.textContent = NOTES[pc(m)];
+        w.appendChild(lbl);
+
+        whiteKeys.push({ midi:m, el:w, labelEl:lbl });
+        keys.push({ midi:m, pc:pc(m), isBlack:false, el:w, labelEl:lbl });
+      }
+    }
+
+    // black keys (absolute)
+    const whiteCount = whiteKeys.length;
+    const whiteW = 100 / whiteCount;
+
+    for(let m = START_MIDI; m < START_MIDI + TOTAL_KEYS; m++){
+      if(isBlack(m)){
+        const b = document.createElement("div");
+        b.className = "black";
+
+        let whitesBefore = 0;
+        for(let mm = START_MIDI; mm < m; mm++){
+          if(!isBlack(mm)) whitesBefore++;
+        }
+
+        const mod = (m - START_MIDI) % 12;
+        let fine = 0.35;
+        if(mod === 1) fine = 0.35;   // C#
+        if(mod === 3) fine = 0.25;   // D#
+        if(mod === 6) fine = 0.38;   // F#
+        if(mod === 8) fine = 0.30;   // G#
+        if(mod === 10) fine = 0.22;  // A#
+
+        b.style.left = `calc(${(whitesBefore - fine) * whiteW}% )`;
+
+        const lbl = document.createElement("div");
+        lbl.className = "noteLabel blackLbl";
+        lbl.textContent = NOTES[pc(m)];
+        b.appendChild(lbl);
+
+        pianoEl.appendChild(b);
+        keys.push({ midi:m, pc:pc(m), isBlack:true, el:b, labelEl:lbl });
+      }
+    }
+  }
+
+  function clearKeyClasses(){
+    keys.forEach(k=>{
+      k.el.classList.remove("targetWhite","targetBlack","heldWhite","heldBlack");
+    });
+  }
+
+  function updatePianoVisuals(){
+    const show = document.getElementById("showNotes").checked;
+    const hint = document.getElementById("pianoHint");
+
+    // labels
+    keys.forEach(k => k.labelEl.style.display = show ? "block" : "none");
+
+    clearKeyClasses();
+
+    // target (blue) only when showNotes is enabled
+    if(show && currentChord){
+      keys.forEach(k=>{
+        if(currentChord.pcs.includes(k.pc)){
+          k.el.classList.add(k.isBlack ? "targetBlack" : "targetWhite");
+        }
+      });
+      hint.style.display = "block";
+    }else{
+      hint.style.display = "none";
+    }
+
+    // held (green) always shown (even in hide mode)
+    keys.forEach(k=>{
+      if(heldPC.has(k.pc)){
+        k.el.classList.add(k.isBlack ? "heldBlack" : "heldWhite");
+      }
+    });
+  }
+
+  document.getElementById("showNotes").addEventListener("change", updatePianoVisuals);
+
+  // -------- MIDI ----------
+  async function enableMIDI(){
+    try{
+      if(!navigator.requestMIDIAccess){
+        document.getElementById("device").innerText = "Web MIDI not supported";
+        document.getElementById("status").innerText = "Browser not supported";
+        document.getElementById("status").className = "bad";
+        return;
+      }
+
+      midi = await navigator.requestMIDIAccess();
+      input = [...midi.inputs.values()][0];
+
+      if(!input){
+        document.getElementById("device").innerText = "No Device";
+        document.getElementById("status").innerText = "Connect a MIDI keyboard";
+        document.getElementById("status").className = "bad";
+        return;
+      }
+
+      document.getElementById("device").innerText = input.name || "Unknown Device";
+      document.getElementById("status").innerText = "MIDI Enabled";
+      document.getElementById("status").className = "good";
+
+      input.onmidimessage = (e) => {
+        const [cmd, note, vel] = e.data;
+
+        // NOTE ON
+        if(cmd === 144 && vel > 0){
+          heldNotes.add(note);
+          const p = pc(note);
+          heldPC.add(p);
+
+          // wrong note breaks streak once per chord
+          if(currentChord && !currentChord.pcs.includes(p)){
+            resetStreakOnce();
+          }
+
+          // sound if correct chord tone
+          if(currentChord && currentChord.pcs.includes(p)){
+            playTone(midiToFreq(note));
+          }
+
+          evaluate();
+        }
+
+        // NOTE OFF (or NOTE ON vel 0)
+        if(cmd === 128 || (cmd === 144 && vel === 0)){
+          heldNotes.delete(note);
+
+          heldPC.clear();
+          heldNotes.forEach(n => heldPC.add(pc(n)));
+
+          evaluate();
+        }
+      };
+    }catch(err){
+      document.getElementById("device").innerText = "MIDI Error";
+      document.getElementById("status").innerText = "Blocked / failed";
+      document.getElementById("status").className = "bad";
+      console.error(err);
+    }
+  }
+
+  document.getElementById("enable").onclick = enableMIDI;
+  document.getElementById("next").onclick = nextChord;
+
+  // Init
+  buildPiano();
+  nextChord();
+</script>
+
+</body>
+</html>
